@@ -81,6 +81,7 @@ void MainWindow::buildUi() {
         auto* right = new QWidget;
         auto* v = new QVBoxLayout(right);
         v->setContentsMargins(8,8,8,8);
+
         auto* head = new QHBoxLayout;
         auto* title = new QLabel("Frame Analysis");
         title->setStyleSheet("font-weight:600;");
@@ -95,21 +96,44 @@ void MainWindow::buildUi() {
         auto* hexTitle = new QLabel("Raw Hex");
         hexTitle->setStyleSheet("margin-top:6px;font-weight:600;");
         v->addWidget(hexTitle);
+
         hexView_ = new QPlainTextEdit;
         hexView_->setReadOnly(true);
+
+        // Font monospace (dùng cùng font với trái để đồng nhất)
         QFont mono("Consolas"); mono.setStyleHint(QFont::Monospace);
         hexView_->setFont(mono);
-        v->addWidget(hexView_,1);
+
+        // Hiển thị 1 dòng: không wrap, tắt scrollbar dọc, chỉ cuộn ngang khi cần
+        hexView_->setWordWrapMode(QTextOption::NoWrap);
+        hexView_->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+        hexView_->setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+        hexView_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+
+        // Cố định chiều cao ~ 1 dòng + padding nhỏ
+        const int lineH = hexView_->fontMetrics().lineSpacing();
+        hexView_->setFixedHeight(lineH + 10);
+
+        // Không cấp stretch cho hexView_ để không chiếm thêm chỗ
+        v->addWidget(hexView_);
 
         auto* fieldsTitle = new QLabel("Parsed Fields");
         fieldsTitle->setStyleSheet("margin-top:6px;font-weight:600;");
         v->addWidget(fieldsTitle);
+
         fieldsTable_ = new QTableWidget(0,6);
         fieldsTable_->setHorizontalHeaderLabels({"Field","Offset","Length","Type","Value","Description"});
         fieldsTable_->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
         fieldsTable_->verticalHeader()->setVisible(false);
         fieldsTable_->setEditTriggers(QAbstractItemView::NoEditTriggers);
+
+        // Bảng chiếm phần còn lại
         v->addWidget(fieldsTable_,1);
+
+        // Thiết lập stretch tường minh: hexView_ không giãn, bảng giãn
+        // Index: 0=head layout, 1=hexTitle, 2=hexView_, 3=fieldsTitle, 4=fieldsTable_
+        v->setStretch(2, 0);
+        v->setStretch(4, 1);
 
         splitter_->addWidget(right);
     }
